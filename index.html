@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Racer 🔤💨</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(120deg, #111, #222);
+    color: #fff;
+    font-family: "Segoe UI", sans-serif;
+  }
+
+  .game {
+    width: 700px;
+    height: 300px;
+    border: 3px solid #555;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #202020 70%, #2a2a2a);
+  }
+
+  .word {
+    position: absolute;
+    font-size: 24px;
+    font-weight: bold;
+    color: #0ff;
+    top: 100px;
+    left: -150px;
+    animation: moveWord 6s linear infinite;
+  }
+
+  @keyframes moveWord {
+    from { left: -150px; }
+    to { left: 800px; }
+  }
+
+  .info {
+    position: absolute;
+    top: 10px;
+    left: 15px;
+    font-size: 18px;
+  }
+
+  .input-box {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  input {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    outline: none;
+    width: 250px;
+    text-align: center;
+  }
+
+  .game-over {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 28px;
+    color: #ff5555;
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div class="game">
+    <div class="info">Score: <span id="score">0</span></div>
+    <div class="word" id="word">hello</div>
+    <div class="input-box">
+      <input type="text" id="input" placeholder="Type word here..." autofocus>
+    </div>
+    <div class="game-over" id="gameOver">💀 Game Over! Press F5 to restart 💀</div>
+  </div>
+
+<script>
+  const words = [
+    "code", "jump", "zombie", "space", "banana", "laser", "magic", "galaxy",
+    "portal", "escape", "matrix", "tower", "racer", "crash", "shadow", "pixel",
+    "speed", "blast", "runner", "dream", "ghost", "light", "portal", "warp"
+  ];
+
+  const wordEl = document.getElementById('word');
+  const inputEl = document.getElementById('input');
+  const scoreEl = document.getElementById('score');
+  const gameOverEl = document.getElementById('gameOver');
+
+  let currentWord = "";
+  let score = 0;
+  let wordSpeed = 6000; // 6 seconds per word
+  let interval;
+
+  function randomWord() {
+    return words[Math.floor(Math.random() * words.length)];
+  }
+
+  function newWord() {
+    currentWord = randomWord();
+    wordEl.textContent = currentWord;
+    wordEl.style.animation = 'none';
+    void wordEl.offsetWidth; // restart animation trick
+    wordEl.style.animation = `moveWord ${wordSpeed / 1000}s linear`;
+  }
+
+  function startGame() {
+    newWord();
+    interval = setInterval(() => {
+      gameOver();
+    }, wordSpeed);
+  }
+
+  function gameOver() {
+    clearInterval(interval);
+    wordEl.style.animation = 'none';
+    gameOverEl.style.display = 'block';
+    inputEl.disabled = true;
+  }
+
+  inputEl.addEventListener('input', () => {
+    if (inputEl.value.toLowerCase() === currentWord.toLowerCase()) {
+      score++;
+      scoreEl.textContent = score;
+      inputEl.value = "";
+      clearInterval(interval);
+      if (wordSpeed > 2000) wordSpeed -= 200; // gets faster!
+      newWord();
+      interval = setInterval(gameOver, wordSpeed);
+    }
+  });
+
+  startGame();
+</script>
+</body>
+</html>
